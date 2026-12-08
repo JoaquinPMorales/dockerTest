@@ -1,0 +1,23 @@
+# Compose creates a shared bridge network for the two services.
+networks:
+  counter-net:
+
+services:
+  api-counter:
+    # Use apiService/ as the build context and its default Dockerfile.
+    build: ./apiService
+    # Publish container port 8080 as host port 8080. With no host IP
+    # specified, Docker normally binds the published port on all interfaces.
+    ports:
+      - target: 8080
+        published: 8080
+    # Join the worker's network so the API can resolve worker by name.
+    networks:
+      - counter-net
+  worker:
+    # Use worker/ as the build context and its default Dockerfile.
+    build: ./worker
+    # The API reaches worker:8081 over the shared network.
+    # No host port is published for this service.
+    networks:
+      - counter-net
